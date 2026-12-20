@@ -27,10 +27,11 @@ const faIcons = {
   7: 'fa-briefcase-medical'// Δομές Υγείας
 };
 
+// Colors darkened to reach at least 3:1 contrast against the map (WCAG 1.4.11)
 const iconColors = {
-  1: '#67B7D1', 2: '#dcb786', 3: '#777373',
-  4: '#e36b6b', 5: '#9a86d3', 6: '#7a7a52',
-  7: '#4cb2a2'
+  1: '#348fad', 2: '#b07a33', 3: '#777373',
+  4: '#df5656', 5: '#8e77ce', 6: '#7a7a52',
+  7: '#3e9285'
 };
 
 // =========================
@@ -41,7 +42,7 @@ function createFAIcon(cat) {
   const iconColor = iconColors[cat] || '#333';
   return L.divIcon({
     className: 'fa-icon-marker',
-    html: `<i class="fas ${iconClass}" style="font-size:22px;color:${iconColor};"></i>`,
+    html: `<i class="fas ${iconClass}" aria-hidden="true" style="font-size:22px;color:${iconColor};"></i>`,
     iconSize: [24, 24],
     iconAnchor: [12, 24],
     popupAnchor: [0, -24]
@@ -105,7 +106,7 @@ function showPoints(points, selectedCategory = "") {
       ? Number(selectedCategory)
       : (Array.isArray(p.cat) && p.cat.length ? p.cat[0] : null);
 
-    const marker = L.marker(p.coords, { icon: createFAIcon(catNum) });
+    const marker = L.marker(p.coords, { icon: createFAIcon(catNum), title: p.name });
     marker.bindPopup(buildPopupHtml(p), {
       maxWidth: 300,          
       keepInView: false,
@@ -114,9 +115,21 @@ function showPoints(points, selectedCategory = "") {
     });
 
     marker.addTo(map);
+    // Accessible name for screen readers (WCAG 4.1.2)
+    marker.getElement()?.setAttribute('aria-label', p.name);
     allMarkers.push(marker);
     markersInThisBatch.push(marker);
   });
+
+  // Announce the filter result to screen readers (WCAG 4.1.3)
+  const statusEl = document.getElementById('map-status');
+  if (statusEl) {
+    const opt = selectedCategory
+      ? document.querySelector(`#category option[value="${selectedCategory}"]`)
+      : null;
+    const catName = opt ? `«${opt.textContent}»` : 'όλες τις κατηγορίες';
+    statusEl.textContent = `Εμφανίζονται ${visiblePoints.length} μνημεία για ${catName}.`;
+  }
 
   if (markersInThisBatch.length) {
     const grp = L.featureGroup(markersInThisBatch);

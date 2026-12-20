@@ -4,7 +4,7 @@
 :root {
   --main-color: #111;
   --secondary-color: #555;
-  --accent-color: #1a73e8;
+  --accent-color: #1567d3;
   --bg-color: #fafafa;
 
   /* Fonts */
@@ -269,6 +269,9 @@ select, input[type="text"], .btn {
   border-radius: 8px;
   overflow: hidden;
 }
+
+/* White halo so marker icons stand out on any map background (WCAG 1.4.11) */
+.fa-icon-marker i { text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
 
 /* Marker shadow */
 .leaflet-marker-icon { filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
